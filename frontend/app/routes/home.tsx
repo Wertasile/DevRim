@@ -7,6 +7,12 @@ import { Film, Handshake, NotebookPen, Users, MessageSquare, BookOpen, Sparkles,
 import gsap from "gsap";
 import Lenis from "lenis"
 import InfinitePillScrollingFrame from "../components/InfinitePillScrollingFrame";
+import MessageBox from "~/svg/messageBox.js";
+import Pdf from "~/svg/pdf.js";
+import Asterick from "~/svg/asterick.js";
+import Star from "~/svg/star.js";
+import MessagePath from "~/svg/messagePath.js";
+import Blob from "~/svg/blob.js";
 
 export function meta({ }: Route.MetaArgs) {
     return [
@@ -25,6 +31,7 @@ const Home = () => {
     const announcementsRef = useRef<HTMLDivElement>(null)
     const moderationRef = useRef<HTMLDivElement>(null)
     const featuredRef = useRef<HTMLDivElement>(null)
+    const socialRef = useRef<HTMLDivElement>(null)
 
     const toggleFeature = (featureId: string) => {
         setExpandedFeature(prev => prev === featureId ? null : featureId)
@@ -118,59 +125,119 @@ const Home = () => {
                     start: "top 162px",
                     scrub: true,
                 },
-                opacity: 0.33,
-                scale: 0.7
+                opacity: 0.2,
+                scale: 0.1
+            })
+
+            // ------ COMMUNITY CARD HERO ANIMATION ------
+
+            const communityCardHeroLeft = document.querySelector(".community-card-hero-left") as HTMLDivElement
+            gsap.fromTo(communityCardHeroLeft, {
+                opacity: 0.5,
+                scale: 0.5,
+                left: "-300px"
+            }, {
+                left: "0",
+                scale: 1,
+                opacity: 1,
+                duration: 1,
+                ease: "power2.inOut",
+            })
+
+            const communityCardHeroRights = gsap.utils.toArray(".community-card-hero-right") as HTMLDivElement[]
+            communityCardHeroRights.forEach((el) => {
+                gsap.fromTo(el, {
+                    opacity: 0.5,
+                    scale: 0.5,
+                    x: 300,
+                }, {
+                    x: 0,
+                    scale: 1,
+                    opacity: 1,
+                    duration: 1,
+                    ease: "power2.inOut",
+                })
             })
 
 
             // ------------------- CHATS SECTION ANIMATION -------------------
 
-            const cards = gsap.utils.toArray(".cards-item")
-            const spacer = 20
-            const minScale = 0.8
+            // const cards = gsap.utils.toArray(".cards-item")
+            // const spacer = 20
+            // const minScale = 0.8
 
-            const distributer = gsap.utils.distribute({ base: minScale, amount: 0.2 })
+            // const distributer = gsap.utils.distribute({ base: minScale, amount: 0.2 })
 
-            cards.forEach( (card : any, index : number) => {
+            // cards.forEach((card: any, index: number) => {
 
-                const scaleVal = distributer(index, cards[index], cards)
+            //     const scaleVal = distributer(index, cards[index], cards)
 
-                const tween = gsap.fromTo( card, {
-                    opacity: 0
-                }, {
+            //     const tween = gsap.fromTo(card, {
+            //         opacity: 0
+            //     }, {
 
-                    // scroll trigger to minimise card size
-                    scrollTrigger : {
-                        trigger: card,
-                        start: `top 60%`,
-                        end: `+=275`,
-                        scrub: true, // ensure that tweens movements are in control by scrollbar depth
-                        //markers: true,
-                        invalidateOnRefresh: true
-                    },
-                    ease: "expo.in",
-                    opacity: 1,
-                    
-                } )
+            //         // scroll trigger to minimise card size
+            //         scrollTrigger: {
+            //             trigger: card,
+            //             start: `top 60%`,
+            //             end: `+=275`,
+            //             scrub: true, // ensure that tweens movements are in control by scrollbar depth
+            //             //markers: true,
+            //             invalidateOnRefresh: true
+            //         },
+            //         ease: "expo.in",
+            //         opacity: 1,
 
-                // scroll trigger for each individual card to be pinned in place.
+            //     })
 
-                ScrollTrigger.create({
-                    trigger: card,
-                    start: `top 75px`,
-                    endTrigger: ".cards",
-                    end: `bottom top+=${300 + (cards.length * spacer)}`, /// by default, when bottom of trigger element hits top of viewport, if we have "bottom 100px" scroller ends 100px down from the top
+            //     // scroll trigger for each individual card to be pinned in place.
+
+            //     ScrollTrigger.create({
+            //         trigger: card,
+            //         start: `top 75px`,
+            //         endTrigger: ".cards",
+            //         end: `bottom top+=${300 + (cards.length * spacer)}`, /// by default, when bottom of trigger element hits top of viewport, if we have "bottom 100px" scroller ends 100px down from the top
+            //         pin: true,
+            //         pinSpacing: false,
+            //         //markers: true,
+            //         id: 'pin',
+            //         invalidateOnRefresh: true,
+
+            //     })
+
+            // })
+
+            const cards = document.querySelectorAll(".card-item")
+
+            // setting intial positions and opacity for cards. Only first card is visible and in place.
+            gsap.set(cards, { y: 200, opacity: 0 })
+            gsap.set(cards[0], { y: 0, opacity: 1 })
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: socialRef.current,
+                    start: "top 75px",
+                    end: `+=${cards.length * 300} + 200`,
+                    scrub: true,
+                    markers: true,
                     pin: true,
-                    pinSpacing: false,
-                    //markers: true,
-                    id: 'pin',
-                    invalidateOnRefresh: true,
-                    snap: {
-                        snapTo: 1
-                    }
-                })
+                    snap: 1 / (cards.length - 1)
+                }
+            })
 
-            } )
+            cards.forEach((card: any, index: number) => {
+                tl.set(cards[index - 1], { opacity: 0 })
+                    .to(cards[index - 1], {
+                        y: - 200,
+
+                    })
+                    .to(card, {
+                        y: 0,
+                        opacity: 1
+                    }, "<")
+
+                // "<" means start at the same time as previous animation. does not follow timeline.
+            })
         })()
     }, [])
 
@@ -182,23 +249,124 @@ const Home = () => {
             {/* Hero Section */}
             <section id="hero" className="relative w-full">
 
-                <div className="relative z-10 flex flex-col items-center justify-center gap-[100px] px-4 pt-[100px] mx-auto max-w-[1600px]">
+                <div className="relative z-10 flex flex-col items-center justify-center gap-[375px] px-4 mx-auto max-w-[1600px]">
 
-                    <div id="hero-top" className="flex flex-col gap-6  justify-center items-center z-[10]">
+                    {/* ABSOLUTE ELEMENTS*/}
+                    <div
+                        className="community-card-hero-left absolute top-[100px] left-0 lg:left-[20px] flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
+                        style={{ maxWidth: "250px", padding: "5px", rotate: "-1deg" }}
+                    >
+
+                        <div className="overflow-hidden">
+                            <img src="/Images/HomePage/gsap-bg.png" alt="DevRim Hero" className="w-full h-[100px] object-cover overflow-hidden" />
+                        </div>
+                        <div className="flex flex-row gap-[5px] items-center">
+                            <img src="/Images/HomePage/gsap logo.jpg" alt="GSAP" className="w-[32px] h-[32px] object-cover" />
+                            <h4>GSAP Community</h4>
+                        </div>
+                        <div className="text-small text-[#353535]">
+                            We love MOTION DESIGN! This is the place for creative animations, illustrations which are made using GSAP.
+                        </div>
+                        <div className="flex gap-[5px]">
+                            <div className="highlight-btn"><b className="text-small">JOIN</b></div>
+                            <div className="highlight-btn"><b className="text-small">FOLLOW</b></div>
+                        </div>
+                    </div>
+
+                    <div
+                        className="community-card-hero-right hidden absolute top-[30px] right-0 lg:right-[50px] md:flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
+                        style={{ maxWidth: "200px", padding: "5px", rotate: "4deg" }}
+                    >
+                        <div className="flex flex-row gap-[5px] items-center">
+                            <img src="/Images/HomePage/profilePicture.jpg" alt="GSAP" className="w-[24px] h-[24px] object-cover rounded-full" />
+                            <h4>Ahmed Arfan</h4>
+                        </div>
+                        <div className="text-small text-[#353535]">
+                            Software Engineer Intern at Picky Eater. Love designing and building interesting web and mobile applications.
+                        </div>
+                        <div className="flex gap-[5px]">
+                            <div className="highlight-btn"><b className="text-small">CONNECT</b></div>
+                            <div className="highlight-btn"><b className="text-small">FOLLOW</b></div>
+                        </div>
+                    </div>
+
+                    <div className="community-card-hero-right absolute top-[200px] right-[0]">
+                        <MessageBox fill="#E95444" className="absolute top-[100px] right-0" />
+                        <MessageBox fill="#4DD499" className="absolute top-[200px] right-0 transform scale-x-[-1] mr-[20px]" />
+                    </div>
+
+
+                    <div
+                        id="hero-top"
+                        className="relative flex flex-col gap-6 justify-center items-center z-0"
+                        style={{ maxWidth: "600px" }}
+                    >
                         <h1 className="flex flex-row gap-[10px]">FIND <div className="text-[#E95444]">COMMUNITY.</div></h1>
                         <h1 className="flex flex-row gap-[10px]">FIND <div className="bg-[#4DD499] p-[10px] border-solid border-[3px] border-[#000000]" style={{ rotate: '-4deg' }}>PEOPLE.</div></h1>
-                        <p className="text-center">
+                        <p className="text-center font-bold">
                             THE BEST PLACE TO FIND BLOGS ON INTERESTING TOPICS AND CONNECT WITH PEOPLE WHO HAVE THE SAME INTERESTS. <br />
                             JOIN COMMUNITIES, CREATE AND SHARE YOUR EXPERIENCES AND CONNECT
                         </p>
                     </div>
 
-                    <div id="hero-bottom" ref={heroImgRef} className=" z-[10] max-w-[1250px] px-[50px]">
+                    <div id="hero-bottom" ref={heroImgRef} className="relative max-w-[1250px] px-[50px]">
+
+                        {/* ABSOLUTE CONTENT ABOVE IMAGE*/}
+                        <div id="hero-bottom-content" className="absolute -top-[120px] left-1/2 -translate-x-1/2 flex flex-row " style={{ zIndex: 1 }}>
+
+                            {/* PDF BOX */}
+                            <div className="flex flex-col gap-[5px] max-w-[250px] mr-[-5px] mt-[30px] rotate-[4deg]">
+
+                                <div className="flex flex-row gap-[5px]">
+                                    <img src="/Images/HomePage/profilePicture.png" alt="PDF" className="w-[24px] h-[24px] rounded-full object-cover" />
+                                    <div className="text-mini">FrontEnd Dev Team Shared</div>
+                                </div>
+                                <div
+                                    className="flex flex-row gap-[12.5px] p-[7.5px] bg-[#8FD4FF] justify-start border-[2px] rounded-[5px]"
+                                    style={{ boxShadow: "0 0 15px 0 #8FD4FF" }}
+                                >
+                                    <Pdf />
+                                    <div className="text-small"><b>Requirements Specification of DevRim Application</b></div>
+                                </div>
+
+                            </div>
+
+
+                            {/* BLOG BOX */}
+                            <div className="flex flex-col gap-[5px] p-[5px] border-[2px] top-[-150px] rounded-[5px] min-w-[175px] max-w-[200px] bg-white -mt-[100px]">
+                                <div className="flex flex-row justify-between">
+                                    <div className="text-[7px]">BLOG POST 1</div>
+                                    <div
+                                        className="bg-[#E95444] p-[5px] rounded-[5px] text-[7px]"
+                                        style={{ boxShadow: "0 0 10px 0 #E95444" }}
+                                    ><b>POST</b></div>
+                                </div>
+                                <div className="font-semibold text-[14px]">The effects of AI in FrontEnd Development</div>
+                                <div className="w-full mx-auto">
+                                    <img src="" alt="blog-img" className="w-[100px] h-[100px] object-cover" />
+                                </div>
+                                <div className="text-[#353535] text-[7px]">
+                                    AI is transforming frontend development by automating code generation, testing, and debugging, boosting developer productivity and speed, while enabling hyper-personalized user experiences and improved accessibility through real-time analysis of user data and behavior. It handles repetitive tasks like style consistency, code refactoring, and performance optimization, allowing developers to focus on complex logic, but also raises questions about job roles, skill relevance, and potential over-reliance.
+                                </div>
+                            </div>
+
+                            {/* PICTURE BOX */}
+                            <div className="flex flex-col gap-[5px] p-[5px] border-[2px] rounded-[5px] min-w-[150px] max-w-[175px] bg-white -mt-[50px] -ml-[5px] rotate-[4deg]">
+                                <div className="font-semibold text-[14px] flex gap-[5px]">
+                                    <img src="/Images/HomePage/profilePicture.jpg" alt="Picture" className="w-[24px] h-[24px] rounded-fullobject-cover" />
+                                    <div>Lunda shared the Following</div>
+                                </div>
+                                <div className="w-full mx-auto">
+                                    <img src="/Images/HomePage/london.jpg" alt="blog-img" className="full object-cover" />
+                                </div>
+                            </div>
+                        </div>
+
                         <img
                             src="/Images/HomePage/heroImg.png"
-                            className="hero-img border-[10px] rounded-t-[16.5px] border-solid border-[#FFFFFF]/50 hero-image max-w-full"
+                            className="hero-img border-[10px] rounded-t-[16.5px] border-solid border-[#FFFFFF]/50 hero-image max-w-full relative"
                             alt="DevRim Hero"
-                            style={{ boxShadow: "0 0 50px 20px #FED259" }}
+                            style={{ zIndex: 20, position: 'relative' }}
                         />
                     </div>
 
@@ -362,16 +530,16 @@ const Home = () => {
 
                     {/* COMMUNITY CARD 2*/}
                     <div className="relative flex items-center justify-center bg-linear-to-b from-[#E95444] to-[#FED259] col-span-2 border-[#000000] border-b-[3px] px-[50px] pt-[100px] font-Manrope">
-                        
+
                         <div className="flex flex-row gap-[10px] bg-[#E3E0E9] bottom-0 absolute p-[10px] border-white/50 border-[10px] rounded-t-[16.5px]">
                             <div className="flex flex-col gap-[10px]">
-                                <img src="/Images/CardSwap/BlogsHome.png" alt="Community Card 2" className="w-[400px] h-[100px] object-cover" />
+                                <img src="/Images/HomePage/gsap-bg.png" alt="Community Card 2" className="w-[400px] h-[100px] object-cover" />
                                 <div className="flex justify-between items-center">
                                     <div className="h2-half">PC BUILDING</div>
                                     <div className="flex flex-row gap-[10px]">
                                         <div className="icon-half bg-[#E95444]"><PlusIcon size={10} /></div>
                                         <div className="icon-half bg-[#E95444]"><EditIcon size={10} /></div>
-                                    </div>                                   
+                                    </div>
                                 </div>
                                 <div className="flex flex-row gap-[10px]">
                                     <input className="w-full input-decor-half text-small-half" type="text" placeholder="Search within PC Building" />
@@ -382,26 +550,26 @@ const Home = () => {
                                 </div>
                                 <div className="flex flex-col gap-3">
                                     <div className="blog-card-half">
-                                        
+
                                         <div className="flex flex-col gap-[2.5px] p-[2.5px]">
-                                            
+
                                             <div className="flex gap-[2.5px] items-center">
-                                                <img src="/Images/CardSwap/BlogsHome.png" alt="Blog Post" className="w-[24px] h-[24px] rounded-full object-cover" />
+                                                <img src="/Images/HomePage/profilePicture.jpg" alt="Blog Post" className="w-[24px] h-[24px] rounded-full object-cover" />
                                                 <div className="flex flex-col gap-[2.5px]">
                                                     <div className="text-small-half">Leon Scott K.</div>
                                                     <div className="text-mini-half">27/02/2026</div>
                                                 </div>
                                             </div>
-                                            
+
                                             <div className="flex flex-col gap-[2.5px]">
 
                                                 <div className="h4-half">Insight into Jeff Bezos's claims of the future of PCs.</div>
                                                 <div className="flex flex-row text-[#353535] gap-[12.5px]">
                                                     <div className="flex gap-[5px] items-center justify-center text-small-half"><MessageCircleIcon size={10} /> 200</div>
                                                     <div className="flex gap-[5px] items-center justify-center text-small-half"><ThumbsUpIcon size={10} /> 10k</div>
-                                                    <div className="flex gap-[5px] items-center justify-center text-small-half"><BookmarkIcon size={10} fill="black" stroke="black"/></div>
+                                                    <div className="flex gap-[5px] items-center justify-center text-small-half"><BookmarkIcon size={10} fill="black" stroke="black" /></div>
                                                 </div>
-                                            </div>    
+                                            </div>
                                         </div>
 
                                         <div>
@@ -409,7 +577,7 @@ const Home = () => {
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
 
                             <div className="flex flex-col gap-[10px] w-40">
@@ -418,18 +586,18 @@ const Home = () => {
                                     <div className="text-small-half">This is a community for people who are into the art of building and modding their own PCs.</div>
                                     <div className="text-small-half">Created on 12/12/2025</div>
                                     <div className="text-small-half flex flex-col gap-[2.5px]">
-                                        <b>200k</b> 
+                                        <b>200k</b>
                                         members
                                     </div>
                                 </div>
 
-                                <div 
-                                className={`bg-[#EDEDE9] border-[1.5px] border-[#000000] gap-[5px] flex flex-col p-[5px] shadow-lg hover:shadow-xl 
+                                <div
+                                    className={`bg-[#EDEDE9] border-[1.5px] border-[#000000] gap-[5px] flex flex-col p-[5px] shadow-lg hover:shadow-xl 
                                 transition-all duration-300 ${expandedFeature == "announcements" ? 'border-[2px] border-[#E95444]' : 'border-[1.5px] border-[#000000]'}`}
-                                style={{ 
-                                    scale: expandedFeature == "announcements" ? 1.025 : 1, 
-                                    boxShadow: expandedFeature == "announcements" && '0 0 10px 0 #E95444'
-                                }}
+                                    style={{
+                                        scale: expandedFeature == "announcements" ? 1.025 : 1,
+                                        boxShadow: expandedFeature == "announcements" && '0 0 10px 0 #E95444'
+                                    }}
                                 >
                                     <div className="h3-half">ANNOUNCEMENTS</div>
                                     <div className="p-1.5 bg-[#E95444]/20 border-b-[1px] rounded-[5px] border-[#979797]">
@@ -443,10 +611,10 @@ const Home = () => {
                                 </div>
 
                                 <div className={`bg-[#EDEDE9] border-[1.5px] border-[#000000] p-[5px] shadow-lg hover:shadow-xl transition-all duration-300 ${expandedFeature == "moderation" ? 'border-[2px] border-[#E95444]' : 'border-[1.5px] border-[#000000]'}`}
-                                style={{ 
-                                    scale: expandedFeature == "moderation" ? 1.025 : 1, 
-                                    boxShadow: expandedFeature == "moderation" && '0 0 10px 0 #E95444'
-                                }}
+                                    style={{
+                                        scale: expandedFeature == "moderation" ? 1.025 : 1,
+                                        boxShadow: expandedFeature == "moderation" && '0 0 10px 0 #E95444'
+                                    }}
                                 >
                                     <div className="h4-half">RULES</div>
                                     <ol>
@@ -471,7 +639,7 @@ const Home = () => {
                             <div className="flex p-[20px] flex-col gap-[10px]">
                                 <h2>TOPICS</h2>
                                 <div className="text-small">
-                                    Create communities based on predefined topics, this makes it so that it is 
+                                    Create communities based on predefined topics, this makes it so that it is
                                     easier for community discovery and finding communities that match your interests.
                                 </div>
                             </div>
@@ -605,17 +773,34 @@ const Home = () => {
             </section>
 
             {/* Socialise Section */}
-            <section id="features" className="bg-[#1A4E29] flex flex-col justify-center items-center mx-auto px-6 pt-16 pb-[250px] text-white">
-                <div className="text-center mb-16">
+            <section id="social" ref={socialRef} className="relative bg-[#1A4E29] min-h-[90vh] max-h-screen flex flex-col items-center mx-auto px-2 pt-16 text-white overflow-hidden">
+                <div className="text-center mb-16 z-1">
                     <h1>SOCIALISE</h1>
-                    <p>
-                        CONNECT WITH PEOPLE WHO HAVE THE SAME INTERESTS AND BUILD YOUR NETWORK.
-                    </p>
                 </div>
-            
-            
-                <div className="cards max-w-[1400px]">
-                    <div className="cards-item w-full bg-[#1A4E29] backdrop-blur-lg p-8 flex flex-col gap-6">
+
+                {/* ABSOLUTE CONTENT */}
+
+                <div className="absolute bottom-0 left-0">
+                    <Asterick />
+                </div>
+
+                <div className="absolute top-0 right-0">
+                    <Star />
+                </div>
+
+                <div className="absolute top-10 left-20">
+                    <MessagePath />
+                </div>
+
+
+
+                <div className="cards-wrapper w-full h-full max-w-[1000px] z-1 relative">
+
+                    <div className="absolute top-0 -right-[100px] z-0">
+                        <Blob />
+                    </div>
+
+                    <div className="card-item absolute w-full backdrop-blur-xs p-4 flex flex-col gap-6 min-h-[300px]">
                         <div className="flex items-center justify-between gap-4">
                             <div>
                                 <h2>MULTIMEDIA SHARING</h2>
@@ -627,7 +812,7 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <div className="cards-item bg-[#1A4E29] backdrop-blur-lg p-8 flex flex-col gap-6">
+                    <div className="card-item absolute w-full backdrop-blur-xs p-8 flex flex-col gap-6 min-h-[300px]">
                         <div className="flex items-center justify-between gap-4">
                             <div>
                                 <h2>GROUP CHATS</h2>
@@ -639,7 +824,7 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <div className="cards-item bg-[#1A4E29] backdrop-blur-lg p-8 flex flex-col gap-6">
+                    <div className="card-item absolute w-full backdrop-blur-xs p-8 flex flex-col gap-6 min-h-[300px]">
                         <div className="flex items-center justify-between gap-4">
                             <div>
                                 <h2>CONNECT AND CHAT</h2>
@@ -650,7 +835,7 @@ const Home = () => {
                             </div>
                         </div>
                     </div>
-                </div>            
+                </div>
             </section>
 
             {/* <section id="features" className="max-w-[1400px] mx-auto py-16">
