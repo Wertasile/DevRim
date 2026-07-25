@@ -149,9 +149,9 @@ const Home = () => {
                 gsap.fromTo(el, {
                     opacity: 0.5,
                     scale: 0.5,
-                    x: 300,
+                    right: -300,
                 }, {
-                    x: 0,
+                    right: 0,
                     scale: 1,
                     opacity: 1,
                     duration: 1,
@@ -253,7 +253,7 @@ const Home = () => {
 
                     {/* ABSOLUTE ELEMENTS*/}
                     <div
-                        className="community-card-hero-left absolute top-[100px] left-0 lg:left-[20px] flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
+                        className="community-card-hero-left absolute top-[100px] left-[-300px] flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
                         style={{ maxWidth: "250px", padding: "5px", rotate: "-1deg" }}
                     >
 
@@ -274,7 +274,7 @@ const Home = () => {
                     </div>
 
                     <div
-                        className="community-card-hero-right hidden absolute top-[30px] right-0 lg:right-[50px] md:flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
+                        className="community-card-hero-right hidden right-[-300px] absolute top-[30px] md:flex flex-col gap-[20px] border-[2px] border-[#000000] bg-white"
                         style={{ maxWidth: "200px", padding: "5px", rotate: "4deg" }}
                     >
                         <div className="flex flex-row gap-[5px] items-center">
@@ -290,7 +290,7 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <div className="community-card-hero-right absolute top-[200px] right-[0]">
+                    <div className="community-card-hero-right absolute top-[200px] right-[-300px]">
                         <MessageBox fill="#E95444" className="absolute top-[100px] right-0" />
                         <MessageBox fill="#4DD499" className="absolute top-[200px] right-0 transform scale-x-[-1] mr-[20px]" />
                     </div>

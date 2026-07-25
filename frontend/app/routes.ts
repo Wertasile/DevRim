@@ -13,7 +13,10 @@ export default [
         route("/.well-known/appspecific/com.chrome.devtools.json","routes/debug-null.tsx"),
         route("community","routes/CommunityHub.tsx"),
         route("community/:id", "routes/Community.tsx"),
-        route("settings", "routes/settings.tsx")
+        route("settings", "routes/settings.tsx"),
+        route("stats", "routes/logStats.tsx"),
+        route("reading-history", "routes/readingHistory.tsx"),
+        route("activity", "routes/activity.tsx")
     ]),
     
     route("login", "routes/login.tsx"),

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import {Editor, } from '@tiptap/core';
-import {AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, CodeIcon, Heading1, Heading2, Heading3, Highlighter, Image, Italic, List, ListOrdered, Pilcrow, Strikethrough, Underline} from 'lucide-react'
+import {AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, CodeIcon, Heading1, Heading2, Heading3, Highlighter, Image, Italic, List, 
+  ListOrdered, Pilcrow, Strikethrough, Underline, UndoIcon, RedoIcon,
+  MinusIcon} from 'lucide-react'
 import { Toggle } from '../ui/toggle';
 import TextAlign from '@tiptap/extension-text-align';
 
@@ -25,11 +27,15 @@ const MenuBar = ({editor} : MenuBarProps) => {
       setUpdateKey(prev => prev + 1);
     };
 
+    // When the selection changes, the update function is called
+    // When the editor content changes, the update function is called
+    // When the editor transactions change, the update function is called
     editor.on('selectionUpdate', update);
     editor.on('update', update);
     editor.on('transaction', update);
 
     return () => {
+      // cleanup the event listeners
       editor.off('selectionUpdate', update);
       editor.off('update', update);
       editor.off('transaction', update);
@@ -71,6 +77,28 @@ const MenuBar = ({editor} : MenuBarProps) => {
     editor.chain().focus().setImage({src: fileUrl}).run()
 
   }
+
+  // FLOW OF MENU BAR ICON ACTIVE STATE LOGIC
+  // When icon is clicked, the two things happen:
+  // 1. the icon is pressed and editor is focused and the command is run
+  // 2. the editor receives the state change, isActive() is set to the state of the icon
+  const changesGroup = [
+    {
+      icon: <UndoIcon className='size-4'/>,
+      onClick: () => editor.chain().focus().undo().run(),
+      pressed: editor.isActive('')
+    },
+    {
+      icon: <RedoIcon className='size-4'/>,
+      onClick: () => editor.chain().focus().redo().run(),
+      pressed: editor.isActive('')
+    },
+    {
+      icon: <MinusIcon className='size-4'/>,
+      onClick:() => editor.chain().focus().setHorizontalRule().run(),
+      pressed: editor.isActive('')
+    }
+  ]
 
   // Group 1: Headings
   const headingGroup = [
@@ -173,6 +201,7 @@ const MenuBar = ({editor} : MenuBarProps) => {
   ];
 
   const buttonGroups = [
+    changesGroup,
     headingGroup,
     textFormatGroup,
     alignmentGroup,

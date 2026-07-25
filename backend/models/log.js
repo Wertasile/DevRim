@@ -7,25 +7,18 @@ const LogSchema = new Schema({
     user: { type: Schema.Types.ObjectId, ref: "user", required: true },
     event: {
         type: String,
-        enum: ["comment", "share", "follow", "view_blog", "like_blog", "bookmark_blog"],
+        enum: ["comment", "share", "follow", "view_community", "view_blog", "like_blog", "bookmark_blog"],
         required: true
     },
-    metadata: { type: Schema.Types.Mixed, default: {} },
+    metadata: {
+        postId  : { type: Schema.Types.ObjectId, ref: "post" },
+        commentId: { type: Schema.Types.ObjectId, ref: "comment" },
+        blog: { type: Schema.Types.ObjectId, ref: "post" },  // Allow blog field for view_blog events
+        action: { type: String }
+    },
     timestamp: { type: Date, default: Date.now }
     
 })
-
-// {
-//   user: ObjectId,        // the acting user
-//   event: String,         // enum: "view_blog", "like_blog", ...
-//   metadata: {            // always store ids (not full objects)
-//     blog?: ObjectId,
-//     targetUser?: ObjectId,
-//     duration?: Number,
-//     ...other small fields (primitives only)
-//   },
-//   timestamp: Date
-// }
 
 
 // useful indexes

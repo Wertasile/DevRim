@@ -237,7 +237,7 @@ const BlogPostCard = ({
   };
 
   return (
-    <div className="blog-card" onClick={handleNav}>
+    <div className="blog-card blogpost-card--large" onClick={handleNav}>
 
       <div className='flex flex-col justify-between py-[10px] gap-[10px] w-full'>
         {/* Community Pill */}
@@ -330,7 +330,9 @@ const BlogPostCard = ({
           </div>
         </div>
 
-        <h4>{title}</h4>
+        <div className="blogpost-card__eyebrow">{postCommunity?.title || 'Editorial Pick'}</div>
+        <h4 className="blogpost-card__title">{title}</h4>
+        <p className="blogpost-card__summary">{summary}</p>
           <div className="flex gap-[25px] text-[#353535]">
 
             <button

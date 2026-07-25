@@ -1,58 +1,105 @@
-import { Compass, Handshake, MessageSquare, Settings, Users, Menu, X } from 'lucide-react';
+import { googleLogout } from '@react-oauth/google';
+import { BarChart3, Compass, Flame, HelpCircle, Layers3, LogOut, Menu, Plus, Users, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { NavLink } from 'react-router';
+import { useUser } from '~/context/userContext';
 
 const items = [
-  { icon: <Compass size={20} />, label: 'Dashboard', to: '/dashboard', variant: 'is-menu' },
-  { icon: <MessageSquare size={20} />, label: 'Messages', to: '/chats' },
-  { icon: <Users size={20} />, label: 'Connections', to: '/connections' },
-  { icon: <Handshake size={20} />, label: 'Communities', to: '/community' },
-  { icon: <Settings size={20} />, label: 'Settings', to: '/settings' },
+  { icon: <Compass size={18} />, label: 'Explore', to: '/dashboard', featured: true },
+  { icon: <Flame size={18} />, label: 'Trending', to: '/dashboard' },
+  { icon: <Users size={18} />, label: 'Communities', to: '/community' },
+  { icon: <Layers3 size={18} />, label: 'Collections', to: '/reading-history' },
+  { icon: <BarChart3 size={18} />, label: 'Analytics', to: '/stats' },
+];
+
+const utilityItems = [
+  { icon: <HelpCircle size={18} />, label: 'Help', to: '/about' },
 ];
 
 const Sidebar = () => {
   const [isMinimized, setIsMinimized] = useState(false);
+  const { setUser } = useUser();
+
+  const handleLogout = async () => {
+    try {
+      await fetch(`${import.meta.env.VITE_API_URL}/logout`, {
+        method: 'post',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.warn('Logout failed', error);
+    }
+
+    googleLogout();
+    setUser(null);
+    window.location.href = '/';
+  };
 
   return (
+    <aside
+      className={`dashboard-sidebar ${isMinimized ? 'dashboard-sidebar--collapsed' : ''}`}
+      aria-label="Primary navigation"
+    >
+      <div className="dashboard-sidebar__panel">
+        <div className="dashboard-sidebar__topbar">
+          <button
+            type="button"
+            onClick={() => setIsMinimized(!isMinimized)}
+            className="dashboard-sidebar__toggle icon-button icon-button--ghost"
+            aria-label={isMinimized ? 'Expand sidebar' : 'Minimize sidebar'}
+          >
+            {isMinimized ? <Menu size={18} /> : <X size={18} />}
+          </button>
+        </div>
 
-      <aside 
-        className={`flex gap-[20px] flex-col transition-all min-w-fit duration-1000 h-fit sticky min-w-0`}
-        aria-label="Primary navigation"
-      >
-              {/* Hamburger Menu Button */}
-        <button
-          onClick={() => setIsMinimized(!isMinimized)}
-          className="p-2 center flex justify-center bg-[#EDEDE9] min-w-[60px] w-fit border-[3px] border-solid border-[#000000] transition-all duration-200 "
-          aria-label={isMinimized ? 'Expand sidebar' : 'Minimize sidebar'}
-        >
-          {isMinimized ? <Menu size={20} /> : <X size={20}/>}
-        </button>
-        <div className='flex gap-[20px] flex-col bg-[#EDEDE9] border-[3px] border-solid border-[#000000]'>
+        <div className="dashboard-sidebar__group">
           {items.map((item, idx) => (
             <NavLink
               key={idx}
               to={item.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 transition-all duration-200 ${
-                  isActive 
-                    ? 'bg-[#FEC72F] text-black font-semibold shadow-md border-l-2 inset-2 border-black' 
-                    : 'hover:bg-[#FEC72F]/30 '
-                }`
+                `dashboard-sidebar__link ${item.featured ? 'dashboard-sidebar__link--featured' : ''} ${isActive ? 'is-active' : ''}`
               }
               aria-label={item.label}
               onClick={() => {
-                // Close sidebar on mobile after clicking
                 if (window.innerWidth < 768) {
                   setIsMinimized(true);
                 }
               }}
             >
               {item.icon}
-              {<div className={`text-small font-medium transition-all duration-300 ${isMinimized ? 'hidden' : 'block'}`}>{item.label}</div>}
+              {!isMinimized && <span>{item.label}</span>}
             </NavLink>
           ))}
         </div>
-      </aside>
+
+        <div className="dashboard-sidebar__group dashboard-sidebar__group--cta">
+          <NavLink to="/blog/new" className="primary-btn dashboard-sidebar__compose">
+            <Plus size={18} />
+            {!isMinimized && <span>Create Post</span>}
+          </NavLink>
+        </div>
+
+        <div className="dashboard-sidebar__group dashboard-sidebar__group--utility">
+          {utilityItems.map((item, idx) => (
+            <NavLink
+              key={idx}
+              to={item.to}
+              className="dashboard-sidebar__link dashboard-sidebar__link--utility"
+              aria-label={item.label}
+            >
+              {item.icon}
+              {!isMinimized && <span>{item.label}</span>}
+            </NavLink>
+          ))}
+
+          <button type="button" className="dashboard-sidebar__link dashboard-sidebar__link--utility" onClick={handleLogout}>
+            <LogOut size={18} />
+            {!isMinimized && <span>Logout</span>}
+          </button>
+        </div>
+      </div>
+    </aside>
   );
 };
 

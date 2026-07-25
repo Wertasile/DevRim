@@ -1,13 +1,15 @@
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import startAggregationJob from "./jobs/aggregateStats.js";
+import aggregateStats from "./jobs/aggregateStats.js";
+import aggregateCommunityStats from "./jobs/aggregateCommunityStats.js";
 
 dotenv.config();
 
 mongoose.connect(process.env.MONGO_DB)
   .then(() => {
     console.log("Connected to MongoDB ✅");
-    startAggregationJob();
+    aggregateStats();
+    aggregateCommunityStats();
   })
   .catch((err) => {
     console.error("Mongo connection error:", err);

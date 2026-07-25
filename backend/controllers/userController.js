@@ -1,5 +1,6 @@
 import User from "../models/user.js";
 import Post from '../models/post.js';
+import Log from '../models/log.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
@@ -228,41 +229,113 @@ const deleteUser = async (req, res) => {
 }
 
 const likeBlog = async (req, res) => {
+    try {
+        const userId = req.user._id
+        const blogId = req.params.blogId
 
-    const userId = req.user._id
-    const blogId = req.params.blogId
+        const [currentUser, currentPost] = await Promise.all([
+            User.findById(userId).select('liked'),
+            Post.findById(blogId).select('likes')
+        ])
 
-    const updateLike = await User.findByIdAndUpdate(
-        userId,
-        { $addToSet: { liked: blogId } },
-        { new: true } 
-    )
+        if (!currentUser || !currentPost) {
+            return res.status(404).json({ success: false, message: 'User or blog not found' })
+        }
 
-    const addToBlogLikes = await Post.findByIdAndUpdate(
-        blogId,
-        { $addToSet: { likes: userId } }
-    )
+        const hasUserLike = currentUser.liked.some((likedId) => likedId.toString() === blogId)
+        const postHasLike = currentPost.likes.some((likedUserId) => likedUserId.toString() === userId.toString())
 
-    res.send(updateLike)
+        const [updateLike, addToBlogLikes] = await Promise.all([
+            hasUserLike
+                ? User.findById(userId)
+                : User.findByIdAndUpdate(
+                    userId,
+                    { $addToSet: { liked: blogId }, $inc: { 'stats.totalLikes': 1 } },
+                    { new: true }
+                ),
+            postHasLike
+                ? Post.findById(blogId)
+                : Post.findByIdAndUpdate(
+                    blogId,
+                    { $addToSet: { likes: userId }, $inc: { likesCount: 1 } },
+                    { new: true }
+                )
+        ])
+
+        if (!hasUserLike && !postHasLike) {
+            await Log.create({
+                user: userId,
+                event: 'like_blog',
+                metadata: { postId: blogId, blog: blogId },
+                timestamp: new Date()
+            })
+        }
+
+        res.send({
+            success: true,
+            alreadyLiked: hasUserLike && postHasLike,
+            user: updateLike,
+            post: addToBlogLikes
+        })
+    } catch (error) {
+        console.error('likeBlog error', error)
+        res.status(500).json({ success: false, message: 'Failed to like blog' })
+    }
 }
 
 const unlikeBlog = async (req, res) => {
+    try {
+        const userId = req.user._id
+        const blogId = req.params.blogId
 
-    const userId = req.user._id
-    const blogId = req.params.blogId
+        const [currentUser, currentPost] = await Promise.all([
+            User.findById(userId).select('liked'),
+            Post.findById(blogId).select('likes')
+        ])
 
-    const updateLike = await User.findByIdAndUpdate(
-        userId,
-        { $pull: { liked: blogId } }
-    )
+        if (!currentUser || !currentPost) {
+            return res.status(404).json({ success: false, message: 'User or blog not found' })
+        }
 
-    const removeFromBlogLikes = await Post.findByIdAndUpdate(
-        blogId,
-        { $pull: { likes: userId } }
-    )
+        const hasUserLike = currentUser.liked.some((likedId) => likedId.toString() === blogId)
+        const postHasLike = currentPost.likes.some((likedUserId) => likedUserId.toString() === userId.toString())
 
-    res.send(updateLike)
+        const [updateLike, removeFromBlogLikes] = await Promise.all([
+            hasUserLike
+                ? User.findByIdAndUpdate(
+                    userId,
+                    { $pull: { liked: blogId }, $inc: { 'stats.totalLikes': -1 } },
+                    { new: true }
+                )
+                : User.findById(userId),
+            postHasLike
+                ? Post.findByIdAndUpdate(
+                    blogId,
+                    { $pull: { likes: userId }, $inc: { likesCount: -1 } },
+                    { new: true }
+                )
+                : Post.findById(blogId)
+        ])
 
+        if (hasUserLike || postHasLike) {
+            await Log.create({
+                user: userId,
+                event: 'like_blog',
+                metadata: { postId: blogId, blog: blogId, action: 'unlike' },
+                timestamp: new Date()
+            })
+        }
+
+        res.send({
+            success: true,
+            alreadyUnliked: !hasUserLike && !postHasLike,
+            user: updateLike,
+            post: removeFromBlogLikes
+        })
+    } catch (error) {
+        console.error('unlikeBlog error', error)
+        res.status(500).json({ success: false, message: 'Failed to unlike blog' })
+    }
 }
 
 const allUsers = async (req, res) => {

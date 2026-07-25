@@ -1,9 +1,7 @@
 import React from 'react'
 
 const Background = () => {
-  return (
-    
-  )
+  return null
 }
 
 export default Background

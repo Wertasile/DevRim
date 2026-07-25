@@ -134,14 +134,20 @@ const NaturalEditor = ({ content, handleChange, onTitleChange, onSummaryChange, 
 
   return (
     <div className="w-full border border-[#979797] flex flex-col">
+      {/* -------------------------------- menu bar -------------------------------- */}
       <div className="sticky top-0 z-10 flex gap-[20px] p-[10px] flex-col bg-[#EDEDE9] border-b border-[#000000] rounded-t-lg shadow-lg">
+        {/* we pass the editor to the menu bar so it can listen to the editor events and update the active state of the icons via onclick and pressed */}
         <MenuBar editor={editor} />
       </div>
+
+      {/* -------------------------------- title -------------------------------- */}
       {titleInput && (
         <div>
           {titleInput}
         </div>
       )}
+
+      {/* -------------------------------- summary - toggleable -------------------------------- */}
       {showSummaryInput && (
         <div className='relative mb-4'>
           <div className=' flex items-center justify-between mb-2 '>
@@ -173,6 +179,8 @@ const NaturalEditor = ({ content, handleChange, onTitleChange, onSummaryChange, 
           <p className='absolute -top-5 right-5 text-black/60 text-xs mt-1'>{summary?.length}/250 characters</p>
         </div>
       )}
+
+      {/* -------------------------------- cover image --------------------------------  */}
       {coverImage && (
         <div className='relative w-fit self-center rounded-lg overflow-hidden'>
           <img
@@ -191,6 +199,8 @@ const NaturalEditor = ({ content, handleChange, onTitleChange, onSummaryChange, 
           </button>
         </div>
       )}
+
+      {/* -------------------------------- editor content -------------------------------- */}  
       <div className="prose-wrapper rounded-b-lg">
         <style>{`
           .prose p {
@@ -256,6 +266,10 @@ const NaturalEditor = ({ content, handleChange, onTitleChange, onSummaryChange, 
             border-radius: 0;
           }
           
+          .tiptap hr {
+            broder-top: 1px solid #979797;
+          }
+          
           .prose code:not(pre code),
           .tiptap code:not(pre code) {
             background-color: #EDEDE9 !important;
@@ -266,6 +280,8 @@ const NaturalEditor = ({ content, handleChange, onTitleChange, onSummaryChange, 
             color: #000000 !important;
           }
         `}</style>
+
+        // actual editor content
         <EditorContent editor={editor} />
       </div>
     </div>

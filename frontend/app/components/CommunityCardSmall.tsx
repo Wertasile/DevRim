@@ -16,37 +16,35 @@ const CommunityCardSmall = ({ community }: { community: Community }) => {
   return (
     <div
         key={community._id}
-        className='overflow-hidden cursor-pointer p-[5px] hover:bg-[#E95444]/20 hover:shadow-lg hover:translate-[1px] transition-all'
+        className='community-card community-card--small'
         onClick={() => window.location.href = `/community/${community._id}`}
     >
-        
-
-        {/* Card Content */}
-        <div className='flex flex-col gap-3'>
-        <div className='flex items-start gap-[10px]'>
+        <div className='community-card__body'>
+        <div className='community-card__header'>
+            <div className='community-card__badge'>
             {community.picture ? (
               <img 
                   src={community.picture} 
                   alt={community.title}
-                  className='w-[64px] h-[64px] rounded-full object-cover border-2 border-[#000000]'
+                  className='community-card__badge-image'
               />
             ) : (
-              <div className='w-[64px] h-[64px] rounded-full bg-[#E95444] flex items-center justify-center border-2 border-[#000000] flex-shrink-0'>
+              
                 <Users size={24} className="text-black" />
-              </div>
+              
             )}
-            <div className='flex flex-col'>
-            <div className='flex gap-[10px] items-center'>
-                <div className='text-small font-bold'>{community.title}</div>
-                {/* <div className='text-mini text-[#9aa4bd]'>{formatMemberCount(community.members?.length)} members</div> */}
+            </div>
+            <div className='community-card__content'>
+            <div className='community-card__eyebrow'>Design</div>
+            <div className='community-card__title-row'>
+                <div className='community-card__title'>{community.title}</div>
             </div>  
 
-            <div className='text-mini'>
+            <div className='community-card__description'>
                 {community.description || 'Join this community to connect with like-minded people'}
             </div>
-            {/* Topics */}
             {community.topics && community.topics.length > 0 && (
-                <div className='flex flex-wrap gap-1 mt-2'>
+                <div className='community-card__topics'>
                 {community.topics.map((topicName) => (
                     <TopicPill
                     key={topicName}

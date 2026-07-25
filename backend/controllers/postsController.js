@@ -2,6 +2,8 @@ import Post from "../models/post.js";
 import community from "../models/community.js";
 import List from "../models/list.js";
 import Comment from "../models/comment.js";
+import Log from "../models/log.js";
+import User from "../models/user.js";
 
 const fetchPosts = async(req, res) => {
     try
@@ -58,11 +60,17 @@ const createPost = async(req, res) => {
         const data = await Post.create(postData)
         
         // Add the post to the community's posts array
-        await community.findByIdAndUpdate(
-            communityId,
-            { $push: { posts: data._id } },
-            { new: true }
-        ).exec();
+        await Promise.all([
+            community.findByIdAndUpdate(
+                communityId,
+                { $push: { posts: data._id } },
+                { new: true }
+            ).exec(),
+            User.findByIdAndUpdate(
+                currentUser,
+                { $inc: { 'stats.totalPosts': 1 } }
+            ).exec()
+        ]);
         
         res.status(201).json(data)
     } 
@@ -76,6 +84,7 @@ const getPost = async(req, res) => {
     try
     {
         const id = req.params.id
+
         const data = await Post.findById(id)
         .populate({
             path : "comments",
@@ -85,21 +94,41 @@ const getPost = async(req, res) => {
             }
         })
         .exec()
-        
-        // Find which community this post belongs to
-        if (data) {
-            const communityData = await community.findOne({ posts: id }).select('_id title').exec();
-            if (communityData) {
-                // Add community info to the response
-                const responseData = data.toObject();
-                responseData.community = {
-                    _id: communityData._id,
-                    title: communityData.title
-                };
-                return res.send(responseData);
-            }
+
+        if (!data) {
+            return res.status(404).json({ error: "Post not found" });
+        }
+
+        await Post.findByIdAndUpdate(id, { $inc: { views: 1 } }).exec();
+        data.views = (data.views || 0) + 1;
+
+        if (req.user && req.user._id) {
+            await Promise.all([
+                User.findByIdAndUpdate(
+                    req.user._id,
+                    { $inc: { 'stats.totalViews': 1 } }
+                ).exec(),
+                Log.create({
+                    user: req.user._id,
+                    event: "view_blog",
+                    metadata: { postId: id, blog: id },
+                    timestamp: new Date()
+                })
+            ]);
         }
         
+        // Find which community this post belongs to
+        const communityData = await community.findOne({ posts: id }).select('_id title').exec();
+        if (communityData) {
+            // Add community info to the response
+            const responseData = data.toObject();
+            responseData.community = {
+                _id: communityData._id,
+                title: communityData.title
+            };
+            return res.send(responseData);
+        }
+
         res.send(data)
     } 
     catch(e){
@@ -234,6 +263,10 @@ const deletePost = async(req, res) => {
         
         // Delete the post
         await Post.findByIdAndDelete(postId).exec();
+        await User.findByIdAndUpdate(
+            post.user,
+            { $inc: { 'stats.totalPosts': -1 } }
+        ).exec();
         
         res.status(200).json({ message: "Post deleted successfully" });
     } 

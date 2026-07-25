@@ -64,7 +64,7 @@ const Connections = () => {
   const [activeSection, setActiveSection] = useState<string>('');
   
   // Navigation view state
-  const [view, setView] = useState<'stats' | 'connections' | 'comments'>('stats');
+  const [view, setView] = useState<'stats' | 'connections' | 'comments'>('connections'  );
   
   // Loading states
   const [isLoadingConnections, setIsLoadingConnections] = useState<boolean>(true);
@@ -142,108 +142,16 @@ const Connections = () => {
       const posts: Blog[] = await response.json();
       setUserPosts(posts);
 
-      // Calculate total statistics
+      // Calculate basic totals only
       const totalLikes = posts.reduce((sum, post) => sum + (post.likes?.length || 0), 0);
       const totalComments = posts.reduce((sum, post) => sum + (post.comments?.length || 0), 0);
-      
-      // Fetch views for user's posts (not views by the user)
-      try {
-        const postIds = posts.map(post => post._id);
-        
-        // Fetch views for each post
-        const viewsResponse = await fetch(`${API_URL}/analytics/post-views`, {
-          method: 'post',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          credentials: 'include',
-          body: JSON.stringify({ postIds })
-        });
-        
-        let viewsByPost: { [key: string]: number } = {};
-        let totalViews = 0;
-        
-        if (viewsResponse.ok) {
-          viewsByPost = await viewsResponse.json();
-          totalViews = Object.values(viewsByPost).reduce((sum: number, count: any) => sum + count, 0);
-        }
 
-        setStats({
-          totalViews,
-          totalLikes,
-          totalComments,
-          totalPosts: posts.length
-        });
-
-        // Fetch communities and build individual post statistics
-        const communitiesResponse = await fetch(`${API_URL}/communities`, {
-          method: 'get',
-          credentials: 'include',
-        });
-        
-        let communities: any[] = [];
-        if (communitiesResponse.ok) {
-          communities = await communitiesResponse.json();
-        }
-
-        // Build post statistics with community info
-        const postsWithStats = posts.map(post => {
-          // Find which community this post belongs to
-          const postCommunity = communities.find(comm => 
-            comm.posts && comm.posts.some((p: any) => 
-              (typeof p === 'string' ? p : p._id) === post._id
-            )
-          );
-
-          return {
-            post,
-            views: viewsByPost[post._id] || 0,
-            likes: post.likes?.length || 0,
-            comments: post.comments?.length || 0,
-            community: postCommunity ? { _id: postCommunity._id, title: postCommunity.title } : null
-          };
-        });
-
-        setPostStats(postsWithStats);
-      } catch (error) {
-        console.error('Failed to fetch post statistics:', error);
-        // If analytics fails, just use 0 for views
-        setStats({
-          totalViews: 0,
-          totalLikes,
-          totalComments,
-          totalPosts: posts.length
-        });
-        
-        // Still build post stats without views
-        const communitiesResponse = await fetch(`${API_URL}/communities`, {
-          method: 'get',
-          credentials: 'include',
-        });
-        
-        let communities: any[] = [];
-        if (communitiesResponse.ok) {
-          communities = await communitiesResponse.json();
-        }
-
-        const postsWithStats = posts.map(post => {
-          const postCommunity = communities.find(comm => 
-            comm.posts && comm.posts.some((p: any) => 
-              (typeof p === 'string' ? p : p._id) === post._id
-            )
-          );
-
-          return {
-            post,
-            views: 0,
-            likes: post.likes?.length || 0,
-            comments: post.comments?.length || 0,
-            community: postCommunity ? { _id: postCommunity._id, title: postCommunity.title } : null
-          };
-        });
-
-        setPostStats(postsWithStats);
-      }
+      setStats({
+        totalViews: 0, // Will show summary in stats page
+        totalLikes,
+        totalComments,
+        totalPosts: posts.length
+      });
     } catch (error) {
       console.error('Failed to fetch user posts:', error);
     } finally {
@@ -588,107 +496,60 @@ const Connections = () => {
                   ))}
                 </div>
               </div>
-              <div className='p-4 flex flex-col gap-3'>
-                <Skeleton width={160} height={24} />
-                <div className='flex flex-col gap-3'>
-                  {[...Array(3)].map((_, i) => (
-                    <PostStatSkeleton key={`post-stat-${i}`} />
-                  ))}
-                </div>
-              </div>
             </div>
           ) : stats.totalPosts > 0 && (
             <div id="stats" className='flex flex-col gap-[50px] scroll-mt-8'>
-               <div className='flex flex-col justify-center items-center gap-[10px]'>
-                 <h2>YOUR STATISTICS</h2>
-                 <div className='flex gap-[10px] w-fit'>
-                   <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#4DD499]/10 via-[#4DD499]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
-                     <Eye 
-                       size={100}
-                       className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#4DD499]/15' 
-                       style={{ filter: 'blur(3px)' }}
-                       aria-hidden="true"
-                     />
-                     <div className='text-2xl font-bold relative z-10'>{stats.totalViews}</div>
-                     <div className='text-small relative z-10'>VIEWS</div>
-                   </div>
-                   <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#E95444]/10 via-[#E95444]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
-                     <Heart 
-                       size={100}
-                       className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#E95444]/15' 
-                       style={{ filter: 'blur(3px)' }}
-                       aria-hidden="true"
-                     />
-                     <div className='text-2xl font-bold relative z-10'>{stats.totalLikes}</div>
-                     <div className='text-small relative z-10'>LIKES</div>
-                   </div>
-                   <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#5D64F4]/10 via-[#5D64F4]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
-                     <MessageCircle 
-                       size={100}
-                       className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#5D64F4]/15' 
-                       style={{ filter: 'blur(3px)' }}
-                       aria-hidden="true"
-                     />
-                     <div className='text-2xl font-bold relative z-10'>{stats.totalComments}</div>
-                     <div className='text-small relative z-10'>COMMENTS</div>
-                   </div>
-                   <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#FEC72F]/10 via-[#FEC72F]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
-                     <FileText 
-                       size={100}
-                       className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#FEC72F]/15' 
-                       style={{ filter: 'blur(3px)' }}
-                       aria-hidden="true"
-                     />
-                     <div className='text-2xl font-bold relative z-10'>{stats.totalPosts}</div>
-                     <div className='text-small relative z-10'>POSTS</div>
-                   </div>
-                 </div>
-               </div>
-
-              {/* Individual Post Statistics */}
-              <div className=''>
-                <h2 className='text-2xl font-semibold mb-4'>POST STATISTICS</h2>
-                <div className='grid lg:grid-cols-3 grid-cols-1 md:grid-cols-2 gap-4'>
-                  {postStats.map((postStat) => (
-                    <div 
-                      key={postStat.post._id}
-                      className='bg-white border-2 border-[#000000] rounded-lg p-4 hover:shadow-lg transition-all duration-200'
-                    >
-                      <div className='flex flex-col gap-3'>
-                        <div className='flex items-start justify-between gap-4'>
-                          <div className='flex-1'>
-                            <h3 className='text-lg font-semibold text-black mb-1'>{postStat.post.title}</h3>
-                            {postStat.community && (
-                              <div className='text-sm text-black/70'>
-                                Community: <span className='font-medium'>{postStat.community.title}</span>
-                              </div>
-                            )}
-                            {!postStat.community && (
-                              <div className='text-sm text-black/50 italic'>No community</div>
-                            )}
-                          </div>
-                        </div>
-                        <div className='grid grid-cols-3 gap-4 pt-3 border-t border-black/20'>
-                          <div className='flex flex-col items-center'>
-                            <Eye size={20} className='text-[#4DD499] mb-1' />
-                            <div className='text-lg font-bold'>{postStat.views}</div>
-                            <div className='text-xs text-black/70'>Views</div>
-                          </div>
-                          <div className='flex flex-col items-center'>
-                            <Heart size={20} className='text-[#E95444] mb-1' />
-                            <div className='text-lg font-bold'>{postStat.likes}</div>
-                            <div className='text-xs text-black/70'>Likes</div>
-                          </div>
-                          <div className='flex flex-col items-center'>
-                            <MessageCircle size={20} className='text-[#5D64F4] mb-1' />
-                            <div className='text-lg font-bold'>{postStat.comments}</div>
-                            <div className='text-xs text-black/70'>Comments</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+              <div className='flex flex-col justify-center items-center gap-[10px]'>
+                <h2>YOUR STATISTICS SUMMARY</h2>
+                <p className='text-black/70 text-center mb-6'>View detailed analytics with charts in the stats page</p>
+                <div className='flex gap-[10px] w-fit flex-wrap justify-center'>
+                  <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#4DD499]/10 via-[#4DD499]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
+                    <Eye 
+                      size={100}
+                      className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#4DD499]/15' 
+                      style={{ filter: 'blur(3px)' }}
+                      aria-hidden="true"
+                    />
+                    <div className='text-2xl font-bold relative z-10'>{stats.totalViews}</div>
+                    <div className='text-small relative z-10'>VIEWS</div>
+                  </div>
+                  <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#E95444]/10 via-[#E95444]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
+                    <Heart 
+                      size={100}
+                      className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#E95444]/15' 
+                      style={{ filter: 'blur(3px)' }}
+                      aria-hidden="true"
+                    />
+                    <div className='text-2xl font-bold relative z-10'>{stats.totalLikes}</div>
+                    <div className='text-small relative z-10'>LIKES</div>
+                  </div>
+                  <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#5D64F4]/10 via-[#5D64F4]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
+                    <MessageCircle 
+                      size={100}
+                      className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#5D64F4]/15' 
+                      style={{ filter: 'blur(3px)' }}
+                      aria-hidden="true"
+                    />
+                    <div className='text-2xl font-bold relative z-10'>{stats.totalComments}</div>
+                    <div className='text-small relative z-10'>COMMENTS</div>
+                  </div>
+                  <div className='relative flex flex-col min-w-[200px] items-center p-4 bg-gradient-to-br from-[#FEC72F]/10 via-[#FEC72F]/5 to-white border-2 border-[#000000] rounded-lg overflow-hidden'>
+                    <FileText 
+                      size={100}
+                      className='absolute -right-[30px] top-1/2 -translate-y-1/2 text-[#FEC72F]/15' 
+                      style={{ filter: 'blur(3px)' }}
+                      aria-hidden="true"
+                    />
+                    <div className='text-2xl font-bold relative z-10'>{stats.totalPosts}</div>
+                    <div className='text-small relative z-10'>POSTS</div>
+                  </div>
                 </div>
+                <button
+                  onClick={() => window.location.href = '/stats'}
+                  className='mt-8 primary-btn bg-[#4DD499] hover:bg-[#3BC088] text-black px-8 py-3 rounded-lg font-bold border-2 border-black transition-all duration-200'
+                >
+                  View Detailed Analytics →
+                </button>
               </div>
             </div>
           ))}

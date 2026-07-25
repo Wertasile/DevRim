@@ -155,7 +155,8 @@ const getPersonalData = async (req, res) => {
     connections: req.user.connections,
     communities: req.user.communities,
     requestsSent: req.user.requestsSent,
-    requestsReceived: req.user.requestsReceived
+    requestsReceived: req.user.requestsReceived,
+    stats: req.user.stats
   });
 };
 

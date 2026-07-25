@@ -377,7 +377,7 @@ const BlogAdd = ({ params }: Route.ComponentProps) => {
             </div>
           )}
 
-          {/* Editor Section */}
+          {/* Section */}
           
           <NaturalEditor 
             content={post} 

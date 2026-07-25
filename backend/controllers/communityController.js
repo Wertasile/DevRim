@@ -1,6 +1,7 @@
 import community from "../models/community.js";
 import post from "../models/post.js";
 import user from "../models/user.js";
+import Log from "../models/log.js";
 
 const getAllCommunity = async(req, res) => {
     try
@@ -25,6 +26,13 @@ const joinCommunity = async(req, res) => {
         const communityId = req.params.communityId
         const data = await community.findByIdAndUpdate(communityId, { $push: { members: currentUser } }, { new: true }).exec()
         await user.findByIdAndUpdate(currentUser, { $addToSet: { communities: data } }, { new: true }).exec()
+        // Log join_community event
+        await Log.create({
+            user: currentUser,
+            event: "join_community",
+            metadata: { community: communityId },
+            timestamp: new Date()
+        });
         res.send(data)
     }
     catch(e){
@@ -84,6 +92,13 @@ const getCommunity = async(req, res) => {
         if (!data) {
             return res.status(404).json({ error: "Community not found" })
         }
+        // Log view_community event
+        // await Log.create({
+        //     user: currentUser,
+        //     event: "view_community",
+        //     metadata: { community: communityId },
+        //     timestamp: new Date()
+        // });
         res.send(data)
     } 
     catch(e){
