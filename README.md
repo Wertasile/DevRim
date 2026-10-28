@@ -1,4 +1,4 @@
-# DevRim
+# DevRim (Archived Project - Practice project for working with socket.io, node.js and real-time features)
 
 ## 1. Introduction
 
